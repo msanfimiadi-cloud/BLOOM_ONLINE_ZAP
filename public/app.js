@@ -1,0 +1,26 @@
+const menu=document.querySelector('.menu'),nav=document.querySelector('nav');menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');menu.textContent=open?'Закрыть':'Меню'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Открыть меню');menu.textContent='Меню'}));
+const solutions={fbs:{label:'От заказа до передачи маркетплейсу',title:'Вы продаёте.<br>Мы собираем и отправляем.',desc:'Храним запас на нашем складе. Когда приходит заказ, отбираем товар, упаковываем, наносим FBS-стикер и передаём на склад маркетплейса.',list:['Приёмка и размещение товара','Сортировка и адресное хранение','Сборка, упаковка и маркировка','Доставка заказов на склад МП']},fbo:{label:'Подготовка партии к поставке',title:'Ваш товар готов<br>к приёмке на маркетплейсе.',desc:'Готовим поставки на склады маркетплейсов: проверяем комплектность, упаковываем товар, наносим маркировку и формируем короба или паллеты.',list:['Приёмка и сортировка партии','Упаковка по требованиям площадки','Маркировка товара и грузовых мест','Формирование и отгрузка поставки']},'3pl':{label:'Складская логистика для бизнеса',title:'Склад работает.<br>Вы управляете продажами.',desc:'Организуем хранение и складскую обработку для интернет-магазинов, брендов и оптовых компаний. Состав операций и график отгрузок согласуем под ваш поток.',list:['Приёмка товара по артикулам','Паллетное и адресное хранение','Комплектация заказов и наборов','Подготовка и передача перевозчику']}};
+const tabs=[...document.querySelectorAll('[data-type]')];function setTab(b){tabs.forEach(x=>{x.setAttribute('aria-selected',String(x===b));x.tabIndex=x===b?0:-1});const type=b.dataset.type,d=solutions[type];document.querySelector('.solution-label').textContent=d.label;document.getElementById('solution-title').innerHTML=d.title;document.getElementById('solution-desc').textContent=d.desc;document.getElementById('solution-list').replaceChildren(...d.list.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));document.getElementById('solution-cta').textContent='Рассчитать '+type.toUpperCase();document.getElementById('solution-panel').setAttribute('aria-labelledby',b.id);document.querySelector('[name=format]').value=type.toUpperCase();resetPreparedRequest()}
+tabs.forEach((b,i)=>{b.tabIndex=i? -1:0;b.addEventListener('click',()=>setTab(b));b.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){e.preventDefault();const n=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;setTab(tabs[n]);tabs[n].focus()}})});
+document.querySelectorAll('[data-city]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-city]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('city-address').innerHTML=b.dataset.city==='moscow'?'<p>Балашиха · Косинское шоссе, владение 3</p><p>Люберцы · территория Промзона Торбеево, с4к1</p><a href="https://yandex.ru/maps/?text=Балашиха%20Косинское%20шоссе%203" target="_blank" rel="noopener">Посмотреть на карте</a>':'<p>Краснодар</p><p>Адрес и условия приёмки уточним при согласовании поставки.</p><a href="#request">Обсудить поставку</a>';document.querySelector('[name=city]').value=b.dataset.city==='moscow'?'Москва':'Краснодар';resetPreparedRequest()}));
+
+const brief=document.getElementById('brief'), result=document.getElementById('request-result');
+let requestKey=crypto.randomUUID();
+function resetPreparedRequest(){if(typeof result!=='undefined'){result.hidden=true;result.textContent='';requestKey=crypto.randomUUID()}}
+brief.addEventListener('input',resetPreparedRequest);
+brief.addEventListener('change',resetPreparedRequest);
+brief.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!brief.reportValidity())return;
+  const data=new FormData(brief), button=brief.querySelector('[type=submit]');
+  const fields=[...brief.querySelectorAll('input,select,textarea,button')];
+  const payload=Object.fromEntries(data);payload.consent=data.get('consent')==='on';payload.requestKey=requestKey;
+  fields.forEach(x=>x.disabled=true);button.textContent='Отправляем…';result.hidden=true;
+  try{
+    const response=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const answer=await response.json();
+    if(!response.ok)throw new Error(answer.error||'Не удалось отправить заявку.');
+    result.textContent='Заявка №'+answer.id+' отправлена. Менеджер свяжется с вами по указанному контакту.';
+  }catch(error){result.textContent=(error instanceof TypeError?'Нет связи с сервером. Проверьте интернет и повторите отправку.':error.message)}
+  finally{fields.forEach(x=>x.disabled=false);button.textContent='Отправить заявку';result.hidden=false}
+});

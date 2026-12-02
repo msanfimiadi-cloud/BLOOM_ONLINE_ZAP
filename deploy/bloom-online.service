@@ -1,0 +1,23 @@
+[Unit]
+Description=Brendpack website and manager CRM
+After=network.target
+
+[Service]
+Type=simple
+User=bloom-online
+Group=bloom-online
+WorkingDirectory=/opt/bloom-online
+EnvironmentFile=/etc/bloom-online.env
+Environment=NODE_ENV=production
+Environment=PORT=3101
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/bloom-online/data
+
+[Install]
+WantedBy=multi-user.target
