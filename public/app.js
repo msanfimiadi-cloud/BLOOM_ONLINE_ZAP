@@ -71,3 +71,21 @@ document.querySelectorAll('#brief select').forEach((select,index)=>{
   brief.addEventListener('reset',()=>queueMicrotask(sync));
   select.hidden=true;field.append(trigger,list);selectWidgets.push({close});sync();
 });
+
+// Photo viewer uses native dialog focus management and Escape handling.
+const photoCards=[...document.querySelectorAll('[data-photo]')],photoDialog=document.querySelector('.photo-dialog');
+let photoIndex=0;
+function showPhoto(index){
+  photoIndex=(index+photoCards.length)%photoCards.length;
+  const source=photoCards[photoIndex].querySelector('img'),full=document.getElementById('photo-full');
+  full.src=source.src;full.alt=source.alt;
+  document.getElementById('photo-caption').textContent=source.alt;
+  document.getElementById('photo-counter').textContent=(photoIndex+1)+' / '+photoCards.length;
+}
+photoCards.forEach((card,index)=>card.addEventListener('click',()=>{showPhoto(index);photoDialog.showModal();document.body.classList.add('photo-open')}));
+photoDialog.querySelector('.photo-close').addEventListener('click',()=>photoDialog.close());
+photoDialog.querySelector('.photo-prev').addEventListener('click',()=>showPhoto(photoIndex-1));
+photoDialog.querySelector('.photo-next').addEventListener('click',()=>showPhoto(photoIndex+1));
+photoDialog.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();showPhoto(photoIndex+1)}if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(photoIndex-1)}});
+photoDialog.addEventListener('click',e=>{if(e.target===photoDialog)photoDialog.close()});
+photoDialog.addEventListener('close',()=>document.body.classList.remove('photo-open'));
