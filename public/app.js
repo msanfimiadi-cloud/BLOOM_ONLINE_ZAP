@@ -11,6 +11,9 @@ serviceButtons.forEach(button=>button.addEventListener('click',()=>{
   document.getElementById('solution-list').replaceChildren(...service.list.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
   document.getElementById('solution-cta').textContent='Рассчитать: '+service.format;
   const select=document.querySelector('[name=format]');select.value=service.format;select.dispatchEvent(new Event('change',{bubbles:true}));
+  const panel=document.getElementById('solution-panel');
+  const headerHeight=document.querySelector('header').getBoundingClientRect().height;
+  window.scrollTo({top:window.scrollY+panel.getBoundingClientRect().top-headerHeight-24,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }));
 const serviceGroups=[...document.querySelectorAll('.service-group')];
 serviceGroups.forEach(group=>group.addEventListener('toggle',()=>{if(group.open){serviceGroups.forEach(other=>{if(other!==group)other.open=false})}}));
