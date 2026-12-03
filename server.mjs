@@ -106,7 +106,7 @@ export async function createApp(options = {}) {
           };
           const phone = lead.contact.replace(/[\s()+-]/g, '');
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.contact) && !/^\d{10,15}$/.test(phone)) throw fail(400, 'Укажите корректный телефон или e-mail.');
-          if (!['FBS','FBO','FBS + FBO','3PL','Нужна консультация'].includes(lead.format) || !['Москва','Краснодар','Другой город'].includes(lead.city)) throw fail(400, 'Проверьте формат работы и город.');
+          if (!['FBS','FBO','DBS','FBS + FBO','3PL','Ответственное хранение','Кросс-докинг','Копакинг','Нужна консультация'].includes(lead.format) || !['Москва','Краснодар','Другой город'].includes(lead.city)) throw fail(400, 'Проверьте формат работы и город.');
           if (data.consent !== true) throw fail(400, 'Подтвердите согласие на обработку заявки.');
           if (typeof data.requestKey !== 'string' || !/^[a-f0-9-]{36}$/i.test(data.requestKey)) throw fail(400, 'Обновите страницу и повторите отправку.');
           const digest = hash(JSON.stringify(lead));

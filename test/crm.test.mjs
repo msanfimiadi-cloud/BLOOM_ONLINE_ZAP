@@ -74,3 +74,17 @@ test('CRM: доступ, заявки, согласие, повторы, сох�
     });
   }finally{await new Promise(resolve=>server.close(resolve));rmSync(dir,{recursive:true,force:true})}
 });
+
+test('Новые услуги принимаются и сохраняются в заявке без подмены формата',async()=>{
+  const server=await createApp({dbPath:':memory:',login:'test',password:'test-password-only-123',origin:'http://localhost:3101',production:false});
+  server.listen(0,'127.0.0.1');await once(server,'listening');const base='http://127.0.0.1:'+server.address().port;
+  const headers={'Content-Type':'application/json',Origin:'http://localhost:3101'};
+  try{
+    const formats=['DBS','Ответственное хранение','Кросс-докинг','Копакинг'];
+    for(const format of formats){const r=await fetch(base+'/api/leads',{method:'POST',headers,body:JSON.stringify({name:'Тест',contact:'qa@example.com',format,city:'Москва',product:'Проверка услуги',consent:true,requestKey:randomUUID()})});assert.equal(r.status,201,format)}
+    const login=await fetch(base+'/api/manager/login',{method:'POST',headers,body:JSON.stringify({login:'test',password:'test-password-only-123'})});
+    const cookie=login.headers.get('set-cookie').split(';')[0];
+    const data=await (await fetch(base+'/api/manager/leads',{headers:{Cookie:cookie}})).json();
+    assert.deepEqual(data.items.map(item=>item.format).sort(),formats.sort());
+  }finally{await new Promise(resolve=>server.close(resolve))}
+});
